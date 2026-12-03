@@ -13,7 +13,7 @@ arm64 Java 11 runtime'ı** ile **çift tıklayıp açabileceğiniz native bir
 > ptt.hs01.kep.tr'den **siz** indirir ve native `.app`'i **siz** üretirsiniz.
 > "Olduğu gibi" sunulur.
 
-> ✅ Apple Silicon'da **gerçek kartla tam imzalama** (sertifika → PIN → imza)
+> ✅ Webmail uygulamasında Apple Silicon üzerinde **gerçek kartla tam imzalama** (sertifika → PIN → imza)
 > doğrulandı. (Tek bir kurulumda test edildi; yine de farklı kart/sürücü
 > sürümlerinde değişiklik olabilir.)
 
@@ -70,13 +70,20 @@ istediğiniz arayüzden indirerek işleminize devam ediniz."*
 | Giriş yaptığınız adres | Kurulum |
 |------------------------|---------|
 | `ptt.hs01.kep.tr` (webmail) | Yukarıdaki tek satır → **PTT KEP E-İmza** |
-| `pttbasvuru.hs01.kep.tr` (başvuru) | Aşağıdaki tek satır → **PTT KEP Başvuru E-İmza** |
+| `pttbasvuru.hs01.kep.tr` (başvuru) | `ARAYUZ=basvuru` → **PTT KEP Başvuru E-İmza** |
+| `testkep.pttkep.gov.tr` (SGTPreprod) | `ARAYUZ=test` → **PTT KEP Test E-İmza** |
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/saidsurucu/pttkep-eimza-mac-arm64/main/kur.sh | ARAYUZ=basvuru bash
 ```
 
-İki uygulama yan yana kurulabilir. Sorun yaşarsanız günlük `~/PTTEimzaLog`
+Test ortamını bu depo klasöründen kurmak için:
+
+```bash
+ARAYUZ=test bash kur.sh
+```
+
+Üç uygulama yan yana kurulabilir. Sorun yaşarsanız günlük `~/PTTEimzaLog`
 dosyasındadır; her açılışta sıfırlanır, yani uygulamayı yeniden açmadan önce bakın.
 
 ---

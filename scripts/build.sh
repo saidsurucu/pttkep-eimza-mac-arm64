@@ -25,7 +25,8 @@
 #     -Djnlp.config=<URL> gömülmezse uygulama sunucuyu bulamaz.
 #   - Her arayüzün kendi jar + config'i vardır ve sunucu başka arayüzde başlatılan
 #     işlemi reddeder ("...işlem yapmak istediğiniz arayüzden indirerek...").
-#     ARAYUZ=webmail (vars.) ptt.hs01.kep.tr, ARAYUZ=basvuru pttbasvuru.hs01.kep.tr.
+#     ARAYUZ=webmail (vars.) ptt.hs01.kep.tr, ARAYUZ=basvuru pttbasvuru.hs01.kep.tr,
+#     ARAYUZ=test testkep.pttkep.gov.tr (SGTPreprod).
 #
 # Günlük: ~/PTTEimzaLog (her açılışta sıfırlanır).
 #
@@ -41,7 +42,7 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD="$ROOT/build"
 DOWNLOADS="$ROOT/downloads"
 
-ARAYUZ="${ARAYUZ:-webmail}"         # webmail | basvuru (bkz. dosya başı)
+ARAYUZ="${ARAYUZ:-webmail}"         # webmail | basvuru | test (bkz. dosya başı)
 case "$ARAYUZ" in
 	webmail)
 		APP_NAME="PTT KEP E-İmza"           # görünen ad (Türkçe)
@@ -57,8 +58,15 @@ case "$ARAYUZ" in
 		CODEBASE="https://pttbasvuru.hs01.kep.tr/download"
 		JAR_DIR="$DOWNLOADS/basvuru"        # jar'lar arayüze göre farklı; önbellek karışmasın
 		;;
+	test)
+		APP_NAME="PTT KEP Test E-İmza"
+		ASCII_NAME="PTTKEPTestEImza"
+		BUNDLE_ID="tr.gov.ptt.kep.digitalsignature.test"
+		CODEBASE="https://testkep.pttkep.gov.tr/download"
+		JAR_DIR="$DOWNLOADS/test"
+		;;
 	*)
-		printf 'Bilinmeyen ARAYUZ: %s (webmail | basvuru)\n' "$ARAYUZ" >&2; exit 1
+		printf 'Bilinmeyen ARAYUZ: %s (webmail | basvuru | test)\n' "$ARAYUZ" >&2; exit 1
 		;;
 esac
 APP="$BUILD/$APP_NAME.app"
@@ -200,7 +208,7 @@ package() {
 	[ -f "$rt/lib/jli/libjli.dylib" ] || die "Java 11 runtime layout farklı: $rt"
 
 	c_info "jpackage girdisi hazırlanıyor…"
-	local in="$BUILD/_input"; rm -rf "$in"; mkdir -p "$in"
+	local in="$BUILD/_input-$ASCII_NAME"; rm -rf "$in"; mkdir -p "$in"
 	cp "$JAR_FILE" "$in/"
 
 	c_info "jpackage ile .app paketleniyor (Java 11 gömülü, v$APP_VERSION)…"
@@ -298,6 +306,7 @@ build.sh — PTT KEP E-İmza native arm64 .app üretici (Java 11 gömülü)
 
 Hedefler:
   all          Tüm hattı çalıştır (varsayılan): download → icns → package → sign
+  app-name     Seçili arayüzün .app dosya adını yazdır
   check-deps   Araç + arm64 Java 11 + jpackage denetimi
   jdk          Gömülecek arm64 Java 11 yoksa Azul Zulu 11 kur
   jpackage-jdk jpackage'lı 17+ JDK yoksa Azul Zulu 21 kur
@@ -310,11 +319,12 @@ Hedefler:
   dmg          sürükle-bırak yerleşimli .dmg üret (create-dmg; DMG_OUT ile ad)
   clean / distclean
 
-Ortam: ARAYUZ (webmail | basvuru, vars: webmail), JAR_URL (kaynak), APP_VERSION (vars: $APP_VERSION)
+Ortam: ARAYUZ (webmail | basvuru | test, vars: webmail), JAR_URL (kaynak), APP_VERSION (vars: $APP_VERSION)
 EOF
 }
 
 case "${1:-all}" in
+	app-name) printf '%s.app\n' "$APP_NAME" ;;
 	all) all ;; check-deps) check_deps ;; jdk) jdk ;; jpackage-jdk) jpackage_jdk ;;
 	download) download ;; icns) icns ;; package) package ;; sign) sign ;; run) run ;;
 	assets) assets ;; dmg) dmg ;;

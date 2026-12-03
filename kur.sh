@@ -58,7 +58,7 @@ if [ "$(id -u)" = "0" ]; then
 	SRC0="${BASH_SOURCE[0]:-}"
 	if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ] && [ -f "$SRC0" ]; then
 		warn "Kurulum 'sudo' ile başlatıldı; normal kullanıcı ($SUDO_USER) olarak devam ediliyor."
-		exec sudo -u "$SUDO_USER" -H /bin/bash "$(cd "$(dirname "$SRC0")" && pwd)/$(basename "$SRC0")"
+		exec sudo -u "$SUDO_USER" -H env ARAYUZ="${ARAYUZ:-webmail}" /bin/bash "$(cd "$(dirname "$SRC0")" && pwd)/$(basename "$SRC0")"
 	fi
 	die "Bu kurulumu 'sudo' ile çalıştırmayın. Normal kullanıcı olarak: ./kur.sh"
 fi
@@ -123,10 +123,7 @@ cd "$SCRIPT_DIR"
 # Kaynak kod diskte; Rosetta terminalinden geldiysek burada arm64'e geçiyoruz.
 if [ "$ARCH_SWITCH" = "1" ]; then reexec_arm64 "$SCRIPT_DIR/kur.sh"; fi
 
-case "${ARAYUZ:-webmail}" in
-	basvuru) APP_NAME="PTT KEP Başvuru E-İmza.app" ;;
-	*)       APP_NAME="PTT KEP E-İmza.app" ;;
-esac
+APP_NAME="$(bash scripts/build.sh app-name)"
 BUILT_APP="$SCRIPT_DIR/build/$APP_NAME"
 DEST_APP="/Applications/$APP_NAME"
 
